@@ -1,0 +1,334 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Interface Python with MySQL – Teacher's Note</title>
+<style>
+@page { size: A4; margin: 15mm 14mm 16mm 14mm; }
+body { font-family: "DejaVu Serif", Georgia, serif; font-size: 10.5pt; line-height: 1.4; color: #111; background: #fff; }
+code, pre { font-family: "DejaVu Sans Mono", "Courier New", monospace; font-size: 9pt; }
+.title { text-align: center; border-bottom: 2px solid #1f3a5f; padding-bottom: 6px; margin-bottom: 10px; }
+.title h1 { font-size: 18pt; margin: 0; color: #1f3a5f; } .title p { margin: 2px 0; }
+h2 { font-size: 13.5pt; color: #fff; background: #1f3a5f; padding: 4px 8px; margin: 16px 0 8px; page-break-after: avoid; }
+h3 { font-size: 11pt; margin: 4px 0; page-break-after: avoid; }
+h3.sub { color: #1f3a5f; border-bottom: 1px solid #1f3a5f; margin-top: 12px; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; page-break-inside: avoid; }
+th, td { border: 1px solid #777; padding: 3px 6px; vertical-align: top; text-align: left; }
+th { background: #e3e9f2; }
+table.idx td, table.idx th { text-align: center; }
+.ex { display: flex; gap: 6px; margin: 6px 0 8px; page-break-inside: avoid; flex-wrap: wrap; }
+.ext { flex-basis: 100%; font-weight: bold; font-size: 9.5pt; color: #1f3a5f; }
+.code, .out { border: 1px solid #b9c4d4; border-radius: 3px; position: relative; padding: 14px 8px 4px; }
+.code { flex: 3; background: #f5f7fa; } .out { flex: 2; background: #fffbea; border-color: #e0d29a; }
+.lbl { position: absolute; top: 1px; left: 6px; font-size: 7.5pt; color: #666; text-transform: uppercase; letter-spacing: .5px; }
+pre { margin: 0; white-space: pre-wrap; word-break: break-word; }
+.fn { border-left: 3px solid #1f3a5f; padding: 2px 0 2px 10px; margin: 10px 0; }
+.fn p { margin: 3px 0; } .fnnote { font-style: italic; }
+.tag { font-size: 7.5pt; font-weight: normal; padding: 1px 5px; border-radius: 8px; vertical-align: middle; font-family: sans-serif; }
+.tag.mut { background: #fde2e1; color: #9b1c1c; } .tag.ret { background: #def7e5; color: #1d6b3a; }
+.note { border: 1px solid; border-radius: 3px; padding: 5px 8px; margin: 8px 0; page-break-inside: avoid; }
+.note.tip { background: #eef6ff; border-color: #9cc2ea; } .note.warn { background: #fff1f0; border-color: #eca3a0; }
+.q { border: 1px dashed #999; padding: 5px 8px; margin: 6px 0; page-break-inside: avoid; }
+ul { margin: 4px 0; }
+
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 6px 0 10px; font-size: 9.5pt; page-break-inside: avoid; }
+.ex { flex-direction: column; } .code, .out { flex: none; width: 100%; }
+.flow span { border: 1.5px solid #1f3a5f; border-radius: 4px; padding: 4px 7px; background: #eef6ff; }
+</style></head><body>
+<div class="title"><h1>INTERFACE PYTHON WITH MySQL – TEACHER'S NOTE</h1>
+<p><b>Class XII · Computer Science (083) · CBSE Syllabus 2026-27 · Unit 3: Database Management</b></p>
+<p>Guru Tegh Bahadur Public School, Durgapur</p></div>
+<h2>1. Plan for the chapter</h2>
+<p><b>CBSE Class XII CS (083), 2026-27 syllabus – Interface of Python with an SQL database:</b> connecting SQL with Python,
+performing insert, update, delete queries using cursor, display data by using <code>connect()</code>, <code>cursor()</code>,
+<code>execute()</code>, <code>commit()</code>, <code>fetchone()</code>, <code>fetchall()</code>, <code>rowcount</code>, creating
+database connectivity applications, use of <code>%s</code> format specifier or <code>format()</code> to perform queries.</p><table class=""><thead><tr><th>Period</th><th>Topic</th><th>Section</th></tr></thead><tbody><tr><td>1</td><td>Why connect Python with MySQL; installing the connector; the 6 steps</td><td>2, 3</td></tr><tr><td>2</td><td><code>connect()</code>, <code>is_connected()</code>, <code>cursor()</code>, <code>execute()</code>; creating a database and table</td><td>4, 5</td></tr><tr><td>3</td><td>INSERT + <code>commit()</code>; building queries with <code>format()</code> and <code>%s</code></td><td>6, 7</td></tr><tr><td>4</td><td>SELECT: <code>fetchone()</code>, <code>fetchall()</code>, <code>fetchmany()</code>, <code>rowcount</code></td><td>8</td></tr><tr><td>5</td><td>UPDATE and DELETE; what happens without <code>commit()</code></td><td>9</td></tr><tr><td>6</td><td>A complete menu-driven application</td><td>10</td></tr><tr><td>7</td><td>Differences, common errors, CBSE questions</td><td>11, 12, 13</td></tr></tbody></table><div class="note tip"><b>Teaching tip:</b> Run every example live on the lab machine with MySQL open in a second window. After each INSERT/UPDATE/DELETE, run <code>SELECT * FROM student;</code> in MySQL so students see that the change really reached the database.</div><h2>2. Why connect Python with MySQL?</h2><p>A real application has a <b>front end</b> (the program the user works with – here, Python) and a <b>back end</b> (where data is stored
+permanently – here, the MySQL database). Python sends SQL commands to MySQL and receives the results through a
+<b>connector</b> (a library that acts as a bridge).</p>
+<div class="flow"><span>Python program (front end)</span>⇄<span>mysql.connector (bridge)</span>⇄<span>MySQL server (back end)</span></div>
+<ul><li><b>Install the connector</b> (once, from the command prompt): <code>pip install mysql-connector-python</code></li>
+<li><b>Import it:</b> <code>import mysql.connector</code> &nbsp;or&nbsp; <code>import mysql.connector as sqltor</code> (alias used in textbooks).</li>
+<li>Another library, <code>pymysql</code>, works the same way; CBSE questions use <code>mysql.connector</code>.</li></ul><h2>3. Steps to create a database connectivity application</h2><div class="flow"><span>1. Import mysql.connector</span>→<span>2. Open a connection: connect()</span>→<span>3. Create a cursor: cursor()</span>→<span>4. Run a query: execute()</span>→<span>5a. SELECT: fetch the rows</span><span>5b. INSERT / UPDATE / DELETE: commit()</span>→<span>6. Close: close()</span></div><table class=""><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td>Connection object</td><td>Represents the link between Python and the MySQL server. Created by <code>connect()</code>.</td></tr><tr><td>Cursor object</td><td>A control structure that sends queries through the connection and holds the rows returned (the <b>result set</b>). Created by <code>con.cursor()</code>.</td></tr><tr><td>Result set</td><td>The set of rows returned by a SELECT query, read with the fetch methods.</td></tr></tbody></table><h2>4. Connecting to MySQL</h2><div class="fn"><h3><code>connect()</code></h3><p><b>Syntax:</b> <code>mysql.connector.connect(host=..., user=..., password=..., database=...)</code><br><b>What it does:</b> Opens a connection to the MySQL server. <code>host</code> is the server name (<code>"localhost"</code> for the same computer); <code>passwd</code> is accepted in place of <code>password</code>; <code>database</code> is optional.<br><b>Returns:</b> a connection object</p><div class="ex"><div class="ext">Connecting and checking the connection</div><div class="code"><span class="lbl">Code</span><pre>import mysql.connector as sqltor
+con = sqltor.connect(host=&quot;localhost&quot;, user=&quot;root&quot;, password=&quot;tiger&quot;)
+if con.is_connected():
+    print(&quot;Connected to MySQL&quot;)
+con.close()</pre></div><div class="out"><span class="lbl">Output</span><pre>Connected to MySQL</pre></div></div><div class="ex"><div class="ext">Wrong password</div><div class="code"><span class="lbl">Code</span><pre>import mysql.connector as sqltor
+con = sqltor.connect(host=&quot;localhost&quot;, user=&quot;root&quot;, password=&quot;wrong&quot;)</pre></div><div class="out"><span class="lbl">Output</span><pre>mysql.connector.errors.ProgrammingError: 1045 (28000): Access denied for user &#x27;root&#x27;@&#x27;localhost&#x27; (using password: YES)</pre></div></div></div><h2>5. cursor() and execute() – creating a database and a table</h2><div class="fn"><h3><code>cursor()</code></h3><p><b>Syntax:</b> <code>cur = con.cursor()</code><br><b>What it does:</b> Creates a cursor object on the connection.<br><b>Returns:</b> a cursor object</p></div><div class="fn"><h3><code>execute()</code></h3><p><b>Syntax:</b> <code>cur.execute(query [, values])</code><br><b>What it does:</b> Sends one SQL statement (written as a Python string) to MySQL. For a SELECT the rows are held in the cursor; for other statements MySQL performs the action.<br><b>Returns:</b> <code>None</code> (results are read from the cursor)</p><div class="ex"><div class="ext">Create a database and a table from Python</div><div class="code"><span class="lbl">Code</span><pre>import mysql.connector as sqltor
+con = sqltor.connect(host=&quot;localhost&quot;, user=&quot;root&quot;, password=&quot;tiger&quot;)
+cur = con.cursor()
+cur.execute(&quot;CREATE DATABASE IF NOT EXISTS school&quot;)
+cur.execute(&quot;USE school&quot;)
+cur.execute(&quot;&quot;&quot;CREATE TABLE student(
+                   rollno INT PRIMARY KEY,
+                   name   VARCHAR(20),
+                   class  INT,
+                   marks  INT)&quot;&quot;&quot;)
+cur.execute(&quot;SHOW TABLES&quot;)
+print(cur.fetchall())
+con.close()</pre></div><div class="out"><span class="lbl">Output</span><pre>[(&#x27;student&#x27;,)]</pre></div></div><p class="fnnote">DDL commands (CREATE, DROP, ALTER) take effect immediately – no <code>commit()</code> is needed.</p></div><h2>6. Inserting records – execute() + commit()</h2><div class="fn"><h3><code>commit()</code></h3><p><b>Syntax:</b> <code>con.commit()</code><br><b>What it does:</b> Saves (makes permanent) all changes made by INSERT, UPDATE and DELETE since the last commit. It is a method of the <b>connection</b> object, not the cursor.<br><b>Returns:</b> <code>None</code></p></div><div class="fn"><h3><code>rowcount</code></h3><p><b>Syntax:</b> <code>cur.rowcount</code><br><b>What it does:</b> A cursor <b>attribute</b> (no brackets) giving the number of rows affected by the last INSERT/UPDATE/DELETE, or the number of rows fetched so far after a SELECT.<br><b>Returns:</b> an integer</p></div><div class="ex"><div class="ext">Insert one fixed record</div><div class="code"><span class="lbl">Code</span><pre>import mysql.connector as sqltor
+con = sqltor.connect(host=&quot;localhost&quot;, user=&quot;root&quot;,
+                      password=&quot;tiger&quot;, database=&quot;school&quot;)
+cur = con.cursor()
+cur.execute(&quot;INSERT INTO student VALUES(1, &#x27;Asha&#x27;, 12, 88)&quot;)
+con.commit()
+print(cur.rowcount, &quot;record inserted&quot;)
+con.close()</pre></div><div class="out"><span class="lbl">Output</span><pre>1 record inserted</pre></div></div><h2>7. Using variables in queries – format() and %s</h2><p>Values usually come from the user. There are two syllabus methods to put them into the query. <b>String values must be inside quotes</b> in the SQL when you build the string yourself.</p><div class="ex"><div class="ext">Method 1 – str.format() with { } placeholders</div><div class="code"><span class="lbl">Code</span><pre>import mysql.connector as sqltor
+con = sqltor.connect(host=&quot;localhost&quot;, user=&quot;root&quot;,
+                      password=&quot;tiger&quot;, database=&quot;school&quot;)
+cur = con.cursor()
+rno = int(input(&quot;Roll no: &quot;))
+name = input(&quot;Name: &quot;)
+cls = int(input(&quot;Class: &quot;))
+marks = int(input(&quot;Marks: &quot;))
+query = &quot;INSERT INTO student VALUES({}, &#x27;{}&#x27;, {}, {})&quot;.format(rno, name, cls, marks)
+print(query)
+cur.execute(query)
+con.commit()
+print(&quot;Record added&quot;)
+con.close()</pre></div><div class="out"><span class="lbl">Output</span><pre>Roll no: 2
+Name: Bimal
+Class: 12
+Marks: 72
+INSERT INTO student VALUES(2, &#x27;Bimal&#x27;, 12, 72)
+Record added</pre></div></div><div class="ex"><div class="ext">Method 2 – %s placeholders, values passed as a tuple to execute()</div><div class="code"><span class="lbl">Code</span><pre>import mysql.connector as sqltor
+con = sqltor.connect(host=&quot;localhost&quot;, user=&quot;root&quot;,
+                      password=&quot;tiger&quot;, database=&quot;school&quot;)
+cur = con.cursor()
+query = &quot;INSERT INTO student VALUES(%s, %s, %s, %s)&quot;
+values = (3, &quot;Chitra&quot;, 12, 95)
+cur.execute(query, values)
+con.commit()
+print(cur.rowcount, &quot;record inserted&quot;)
+con.close()</pre></div><div class="out"><span class="lbl">Output</span><pre>1 record inserted</pre></div></div><div class="ex"><div class="ext">Method 2 (variant) – %s with the % string operator</div><div class="code"><span class="lbl">Code</span><pre>import mysql.connector as sqltor
+con = sqltor.connect(host=&quot;localhost&quot;, user=&quot;root&quot;,
+                      password=&quot;tiger&quot;, database=&quot;school&quot;)
+cur = con.cursor()
+query = &quot;INSERT INTO student VALUES(%s, &#x27;%s&#x27;, %s, %s)&quot; % (4, &quot;Dev&quot;, 11, 55)
+print(query)
+cur.execute(query)
+con.commit()
+con.close()</pre></div><div class="out"><span class="lbl">Output</span><pre>INSERT INTO student VALUES(4, &#x27;Dev&#x27;, 11, 55)</pre></div></div><table class=""><thead><tr><th></th><th>format() / % operator</th><th>%s with execute(query, values)</th></tr></thead><tbody><tr><td>Who builds the final query?</td><td>Python, before execute()</td><td>The connector</td></tr><tr><td>Quotes around strings</td><td>Must be written: <code>'{}'</code> / <code>'%s'</code></td><td>Not written: <code>%s</code> – added automatically</td></tr><tr><td>Safety</td><td>Can break on a value like <i>O'Brien</i> (SQL injection risk)</td><td>Safe – values are escaped</td></tr></tbody></table><div class="note warn"><b>Common mistake:</b> With <code>execute(query, values)</code>, a single value still needs a <b>tuple</b>: <code>cur.execute("SELECT * FROM student WHERE rollno=%s", (3,))</code> – note the comma.</div><div class="ex"><div class="ext">Inserting several records in a loop</div><div class="code"><span class="lbl">Code</span><pre>import mysql.connector as sqltor
+con = sqltor.connect(host=&quot;localhost&quot;, user=&quot;root&quot;,
+                      password=&quot;tiger&quot;, database=&quot;school&quot;)
+cur = con.cursor()
+data = [(5, &quot;Esha&quot;, 11, 81), (6, &quot;Farhan&quot;, 12, 67), (7, &quot;Gita&quot;, 11, 90)]
+for rec in data:
+    cur.execute(&quot;INSERT INTO student VALUES(%s, %s, %s, %s)&quot;, rec)
+con.commit()                      # one commit after the loop is enough
+print(&quot;Rows added&quot;)
+con.close()</pre></div><div class="out"><span class="lbl">Output</span><pre>Rows added</pre></div></div><h2>8. Reading records – SELECT and the fetch methods</h2><div class="fn"><h3><code>fetchall()</code></h3><p><b>Syntax:</b> <code>cur.fetchall()</code><br><b>What it does:</b> Returns <b>all remaining rows</b> of the result set as a <b>list of tuples</b> (one tuple per row). Returns an empty list if no rows remain.<br><b>Returns:</b> list of tuples</p><div class="ex"><div class="code"><span class="lbl">Code</span><pre>import mysql.connector as sqltor
+con = sqltor.connect(host=&quot;localhost&quot;, user=&quot;root&quot;,
+                      password=&quot;tiger&quot;, database=&quot;school&quot;)
+cur = con.cursor()
+cur.execute(&quot;SELECT * FROM student&quot;)
+data = cur.fetchall()
+print(data[0])
+print(&quot;Total rows:&quot;, cur.rowcount)
+for row in data:
+    print(row)
+con.close()</pre></div><div class="out"><span class="lbl">Output</span><pre>(1, &#x27;Asha&#x27;, 12, 88)
+Total rows: 7
+(1, &#x27;Asha&#x27;, 12, 88)
+(2, &#x27;Bimal&#x27;, 12, 72)
+(3, &#x27;Chitra&#x27;, 12, 95)
+(4, &#x27;Dev&#x27;, 11, 55)
+(5, &#x27;Esha&#x27;, 11, 81)
+(6, &#x27;Farhan&#x27;, 12, 67)
+(7, &#x27;Gita&#x27;, 11, 90)</pre></div></div></div><div class="fn"><h3><code>fetchone()</code></h3><p><b>Syntax:</b> <code>cur.fetchone()</code><br><b>What it does:</b> Returns the <b>next single row</b> as a tuple; returns <code>None</code> when no rows are left.<br><b>Returns:</b> a tuple or None</p><div class="ex"><div class="ext">fetchone() and how rowcount grows</div><div class="code"><span class="lbl">Code</span><pre>import mysql.connector as sqltor
+con = sqltor.connect(host=&quot;localhost&quot;, user=&quot;root&quot;,
+                      password=&quot;tiger&quot;, database=&quot;school&quot;)
+cur = con.cursor()
+cur.execute(&quot;SELECT name, marks FROM student WHERE class = 11&quot;)
+row = cur.fetchone()
+print(row, cur.rowcount)
+row = cur.fetchone()
+print(row, cur.rowcount)
+while row is not None:
+    row = cur.fetchone()
+    print(row)
+con.close()</pre></div><div class="out"><span class="lbl">Output</span><pre>(&#x27;Dev&#x27;, 55) 1
+(&#x27;Esha&#x27;, 81) 2
+(&#x27;Gita&#x27;, 90)
+None</pre></div></div></div><div class="fn"><h3><code>fetchmany()</code></h3><p><b>Syntax:</b> <code>cur.fetchmany(n)</code><br><b>What it does:</b> Returns the next <b>n rows</b> as a list of tuples (fewer if fewer remain). Not named in the syllabus, but used in textbooks.<br><b>Returns:</b> list of tuples</p><div class="ex"><div class="code"><span class="lbl">Code</span><pre>import mysql.connector as sqltor
+con = sqltor.connect(host=&quot;localhost&quot;, user=&quot;root&quot;,
+                      password=&quot;tiger&quot;, database=&quot;school&quot;)
+cur = con.cursor()
+cur.execute(&quot;SELECT rollno, name FROM student&quot;)
+print(cur.fetchmany(2))
+print(cur.fetchmany(2))
+print(cur.rowcount)
+cur.fetchall()            # read the rest before closing
+con.close()</pre></div><div class="out"><span class="lbl">Output</span><pre>[(1, &#x27;Asha&#x27;), (2, &#x27;Bimal&#x27;)]
+[(3, &#x27;Chitra&#x27;), (4, &#x27;Dev&#x27;)]
+4</pre></div></div></div><div class="ex"><div class="ext">SELECT with a condition taken from the user</div><div class="code"><span class="lbl">Code</span><pre>import mysql.connector as sqltor
+con = sqltor.connect(host=&quot;localhost&quot;, user=&quot;root&quot;,
+                      password=&quot;tiger&quot;, database=&quot;school&quot;)
+cur = con.cursor()
+m = int(input(&quot;Show students with marks above: &quot;))
+cur.execute(&quot;SELECT name, marks FROM student WHERE marks &gt; %s&quot;, (m,))
+for name, marks in cur.fetchall():
+    print(name, marks)
+print(cur.rowcount, &quot;student(s) found&quot;)
+con.close()</pre></div><div class="out"><span class="lbl">Output</span><pre>Show students with marks above: 80
+Asha 88
+Chitra 95
+Esha 81
+Gita 90
+4 student(s) found</pre></div></div><div class="note warn"><b>Exam tip:</b> After a SELECT, <code>rowcount</code> counts the rows <b>fetched so far</b> (it rises with each <code>fetchone()</code>), not the size of the table. After <code>fetchall()</code> it equals the number of rows returned.</div><h2>9. Updating and deleting records</h2><div class="ex"><div class="ext">UPDATE</div><div class="code"><span class="lbl">Code</span><pre>import mysql.connector as sqltor
+con = sqltor.connect(host=&quot;localhost&quot;, user=&quot;root&quot;,
+                      password=&quot;tiger&quot;, database=&quot;school&quot;)
+cur = con.cursor()
+cur.execute(&quot;UPDATE student SET marks = marks + 5 WHERE class = %s&quot;, (11,))
+con.commit()
+print(cur.rowcount, &quot;record(s) updated&quot;)
+cur.execute(&quot;SELECT name, marks FROM student WHERE class = 11&quot;)
+print(cur.fetchall())
+con.close()</pre></div><div class="out"><span class="lbl">Output</span><pre>3 record(s) updated
+[(&#x27;Dev&#x27;, 60), (&#x27;Esha&#x27;, 86), (&#x27;Gita&#x27;, 95)]</pre></div></div><div class="ex"><div class="ext">DELETE – checking rowcount</div><div class="code"><span class="lbl">Code</span><pre>import mysql.connector as sqltor
+con = sqltor.connect(host=&quot;localhost&quot;, user=&quot;root&quot;,
+                      password=&quot;tiger&quot;, database=&quot;school&quot;)
+cur = con.cursor()
+r = int(input(&quot;Roll no to delete: &quot;))
+cur.execute(&quot;DELETE FROM student WHERE rollno = {}&quot;.format(r))
+con.commit()
+if cur.rowcount == 0:
+    print(&quot;No such record&quot;)
+else:
+    print(&quot;Record deleted&quot;)
+con.close()</pre></div><div class="out"><span class="lbl">Output</span><pre>Roll no to delete: 4
+Record deleted</pre></div></div><div class="ex"><div class="ext">rowcount is 0 when nothing matched</div><div class="code"><span class="lbl">Code</span><pre>import mysql.connector as sqltor
+con = sqltor.connect(host=&quot;localhost&quot;, user=&quot;root&quot;,
+                      password=&quot;tiger&quot;, database=&quot;school&quot;)
+cur = con.cursor()
+cur.execute(&quot;DELETE FROM student WHERE rollno = 99&quot;)
+con.commit()
+print(cur.rowcount)
+con.close()</pre></div><div class="out"><span class="lbl">Output</span><pre>0</pre></div></div><div class="ex"><div class="ext">What happens if you forget commit()</div><div class="code"><span class="lbl">Code</span><pre>import mysql.connector as sqltor
+con = sqltor.connect(host=&quot;localhost&quot;, user=&quot;root&quot;,
+                      password=&quot;tiger&quot;, database=&quot;school&quot;)
+cur = con.cursor()
+cur.execute(&quot;INSERT INTO student VALUES(8, &#x27;Hari&#x27;, 12, 60)&quot;)
+print(&quot;Inserted, rowcount =&quot;, cur.rowcount)
+con.close()                                   # closed WITHOUT commit()
+
+con = sqltor.connect(host=&quot;localhost&quot;, user=&quot;root&quot;, password=&quot;tiger&quot;, database=&quot;school&quot;)
+cur = con.cursor()
+cur.execute(&quot;SELECT * FROM student WHERE rollno = 8&quot;)
+print(&quot;After reconnecting:&quot;, cur.fetchall())
+con.close()</pre></div><div class="out"><span class="lbl">Output</span><pre>Inserted, rowcount = 1
+After reconnecting: []</pre></div></div><div class="note warn"><b>Most important point:</b> <code>mysql.connector</code> does <b>not</b> auto-commit. Every INSERT, UPDATE or DELETE must be followed by <code>con.commit()</code>, otherwise the change is lost when the connection closes. <code>con.rollback()</code> cancels uncommitted changes deliberately.</div><h2>10. A complete database connectivity application</h2><div class="ex"><div class="ext">Menu-driven student record system (sample run shown)</div><div class="code"><span class="lbl">Code</span><pre>import mysql.connector as sqltor
+con = sqltor.connect(host=&quot;localhost&quot;, user=&quot;root&quot;,
+                      password=&quot;tiger&quot;, database=&quot;school&quot;)
+cur = con.cursor()
+
+def add():
+    r = int(input(&quot;Roll no: &quot;)); n = input(&quot;Name: &quot;)
+    c = int(input(&quot;Class: &quot;)); m = int(input(&quot;Marks: &quot;))
+    cur.execute(&quot;INSERT INTO student VALUES(%s,%s,%s,%s)&quot;, (r, n, c, m))
+    con.commit(); print(&quot;Added&quot;)
+
+def show():
+    cur.execute(&quot;SELECT * FROM student ORDER BY rollno&quot;)
+    for row in cur.fetchall():
+        print(row)
+
+def search():
+    r = int(input(&quot;Roll no to search: &quot;))
+    cur.execute(&quot;SELECT * FROM student WHERE rollno=%s&quot;, (r,))
+    row = cur.fetchone()
+    print(row if row else &quot;Not found&quot;)
+
+def update():
+    r = int(input(&quot;Roll no: &quot;)); m = int(input(&quot;New marks: &quot;))
+    cur.execute(&quot;UPDATE student SET marks=%s WHERE rollno=%s&quot;, (m, r))
+    con.commit(); print(cur.rowcount, &quot;record updated&quot;)
+
+while True:
+    print(&quot;1.Add 2.Show 3.Search 4.Update 5.Exit&quot;)
+    ch = input(&quot;Choice: &quot;)
+    if ch == &quot;1&quot;: add()
+    elif ch == &quot;2&quot;: show()
+    elif ch == &quot;3&quot;: search()
+    elif ch == &quot;4&quot;: update()
+    elif ch == &quot;5&quot;: break
+con.close()</pre></div><div class="out"><span class="lbl">Output</span><pre>1.Add 2.Show 3.Search 4.Update 5.Exit
+Choice: 1
+Roll no: 9
+Name: Isha
+Class: 11
+Marks: 77
+Added
+1.Add 2.Show 3.Search 4.Update 5.Exit
+Choice: 4
+Roll no: 9
+New marks: 82
+1 record updated
+1.Add 2.Show 3.Search 4.Update 5.Exit
+Choice: 3
+Roll no to search: 9
+(9, &#x27;Isha&#x27;, 11, 82)
+1.Add 2.Show 3.Search 4.Update 5.Exit
+Choice: 2
+(1, &#x27;Asha&#x27;, 12, 88)
+(2, &#x27;Bimal&#x27;, 12, 72)
+(3, &#x27;Chitra&#x27;, 12, 95)
+(5, &#x27;Esha&#x27;, 11, 86)
+(6, &#x27;Farhan&#x27;, 12, 67)
+(7, &#x27;Gita&#x27;, 11, 95)
+(9, &#x27;Isha&#x27;, 11, 82)
+1.Add 2.Show 3.Search 4.Update 5.Exit
+Choice: 5</pre></div></div><h2>11. Important differences (frequently asked)</h2><h3 class="sub">11.1 fetchone() vs fetchall() vs fetchmany()</h3><table class=""><thead><tr><th>fetchone()</th><th>fetchall()</th><th>fetchmany(n)</th></tr></thead><tbody><tr><td>Next one row</td><td>All remaining rows</td><td>Next n rows</td></tr><tr><td>Returns a tuple</td><td>Returns a list of tuples</td><td>Returns a list of tuples</td></tr><tr><td>None when no rows left</td><td>Empty list [ ] when no rows left</td><td>Empty list [ ] when no rows left</td></tr></tbody></table><h3 class="sub">11.2 execute() vs commit()</h3><table class=""><thead><tr><th>execute()</th><th>commit()</th></tr></thead><tbody><tr><td>Method of the <b>cursor</b></td><td>Method of the <b>connection</b></td></tr><tr><td>Sends an SQL statement to MySQL</td><td>Makes the changes permanent</td></tr><tr><td>Needed for every query</td><td>Needed only after INSERT, UPDATE, DELETE</td></tr><tr><td><code>cur.execute(q)</code></td><td><code>con.commit()</code></td></tr></tbody></table><h3 class="sub">11.3 Connection object vs Cursor object</h3><table class=""><thead><tr><th>Connection object</th><th>Cursor object</th></tr></thead><tbody><tr><td>Created by <code>connect()</code></td><td>Created by <code>con.cursor()</code></td></tr><tr><td>The link to the MySQL server</td><td>Runs queries and holds the result set</td></tr><tr><td>Methods: cursor(), commit(), rollback(), close(), is_connected()</td><td>Methods: execute(), fetchone(), fetchall(), fetchmany(); attribute rowcount</td></tr></tbody></table><h3 class="sub">11.4 Queries that need commit() vs queries that need fetch</h3><table class=""><thead><tr><th>INSERT / UPDATE / DELETE</th><th>SELECT</th></tr></thead><tbody><tr><td>Change data</td><td>Only read data</td></tr><tr><td>Need <code>con.commit()</code></td><td>Need <code>fetchone()/fetchall()/fetchmany()</code></td></tr><tr><td>rowcount = rows affected</td><td>rowcount = rows fetched so far</td></tr></tbody></table><h2>12. Common errors and exam tips</h2><div class="ex"><div class="ext">Running a new query before reading the previous result</div><div class="code"><span class="lbl">Code</span><pre>import mysql.connector as sqltor
+con = sqltor.connect(host=&quot;localhost&quot;, user=&quot;root&quot;,
+                      password=&quot;tiger&quot;, database=&quot;school&quot;)
+cur = con.cursor()
+cur.execute(&quot;SELECT * FROM student&quot;)
+cur.execute(&quot;SELECT name FROM student&quot;)</pre></div><div class="out"><span class="lbl">Output</span><pre>mysql.connector.errors.InternalError: Unread result found</pre></div></div><div class="ex"><div class="ext">Database does not exist</div><div class="code"><span class="lbl">Code</span><pre>import mysql.connector as sqltor
+con = sqltor.connect(host=&quot;localhost&quot;, user=&quot;root&quot;,
+                      password=&quot;tiger&quot;, database=&quot;college&quot;)</pre></div><div class="out"><span class="lbl">Output</span><pre>mysql.connector.errors.ProgrammingError: 1049 (42000): Unknown database &#x27;college&#x27;</pre></div></div><table class=""><thead><tr><th>Mistake</th><th>Correct idea</th></tr></thead><tbody><tr><td>Forgetting <code>con.commit()</code> after INSERT/UPDATE/DELETE</td><td>Change is lost when the connection closes</td></tr><tr><td><code>cur.commit()</code></td><td><code>commit()</code> belongs to the connection: <code>con.commit()</code></td></tr><tr><td><code>cur.rowcount()</code></td><td>rowcount is an attribute: <code>cur.rowcount</code></td></tr><tr><td><code>"... VALUES({}, {})".format(1, "Asha")</code></td><td>Strings need quotes: <code>VALUES({}, '{}')</code></td></tr><tr><td><code>cur.execute(q, (5))</code></td><td>One-value tuple needs a comma: <code>(5,)</code></td></tr><tr><td>Executing a new query without fetching the previous SELECT</td><td>Fetch all rows first (or use <code>con.cursor(buffered=True)</code>)</td></tr><tr><td><code>import mysql.connector</code> then <code>mysql.connect(...)</code></td><td>Use the full name <code>mysql.connector.connect()</code> or an alias</td></tr></tbody></table><div class="note tip"><b>Answer-writing tip:</b> In "complete the code" questions, the four statements asked are almost always: the <b>import</b>, the <b>cursor</b> (<code>con.cursor()</code>), the <b>execute</b> line, and <b>commit</b> or <b>fetchall</b>.</div><h2>13. Practice questions from CBSE papers (with answers)</h2><div class="note tip"><b>Note:</b> The sample runs in this section come from running the answers on matching sample tables. The password and database names were swapped only when running them; the code shown is exactly what students should write.</div><div class="q"><b>CBSE SQP 2022-23, Q32(b):</b> The code inserts a record in table Student (RollNo, Name, Clas, Marks) of database school (user root, password tiger). Write Statement 1 – to form the cursor object; Statement 2 – to execute the insert command; Statement 3 – to add the record permanently.<br><b>Ans.</b> Statement 1: <code>con1.cursor()</code> &nbsp; Statement 2: <code>mycursor.execute(querry)</code> &nbsp; Statement 3: <code>con1.commit()</code></div><div class="q"><b>CBSE Practice Paper 2023-24, Q31:</b> Complete the code that deletes a record from table ITEM (database STORE) for an item name entered by the user: (a) Statement 1 – connection, (b) Statement 2 – cursor, (c) Statement 3 – the query, (d) Statement 4 – save the changes.</div><div class="ex"><div class="ext">Answer (sample run)</div><div class="code"><span class="lbl">Code</span><pre>import mysql.connector as mysql
+con1 = mysql.connect(host=&#x27;localhost&#x27;, user=&#x27;root&#x27;, password=&#x27;tiger&#x27;,
+                     database=&#x27;STORE&#x27;)                         #Statement-1
+mycursor = con1.cursor()                                       #Statement-2
+item_name = input(&quot;Enter the Item name to remove the record : &quot;)
+query = &quot;DELETE FROM ITEM WHERE Iname = &#x27;{}&#x27;&quot;.format(item_name) #Statement-3
+mycursor.execute(query)
+con1.commit()                                                  #Statement-4
+print(&#x27;Data Deleted successfully&#x27;)
+con1.close()</pre></div><div class="out"><span class="lbl">Output</span><pre>Enter the Item name to remove the record : Mouse
+Data Deleted successfully</pre></div></div><div class="q"><b>CBSE Practice Paper 2023-24, Q31 (OR):</b> Complete Line 1 (import), Line 2 (cursor), Line 3 (query for items with price more than 5000) and Line 4 (extract all records).</div><div class="ex"><div class="ext">Answer (sample run)</div><div class="code"><span class="lbl">Code</span><pre>import mysql.connector as mysql                               #Line 1
+con1 = mysql.connect(host=&#x27;localhost&#x27;, user=&#x27;root&#x27;, password=&#x27;tiger&#x27;,
+                     database=&#x27;STORE&#x27;)
+mycursor = con1.cursor()                                      #Line 2
+query = &#x27;SELECT * FROM ITEM where Price &gt; {}&#x27;.format(5000)    #Line 3
+mycursor.execute(query)
+data = mycursor.fetchall()                                    #Line 4
+for rec in data:
+    print(rec)
+con1.close()</pre></div><div class="out"><span class="lbl">Output</span><pre>(1, &#x27;Printer&#x27;, 8500.0, 5.0)
+(3, &#x27;Monitor&#x27;, 9200.0, 10.0)</pre></div></div><div class="q"><b>CBSE SQP 2024-25, Q35:</b> Table STATIONERY (itemNo, itemName, price, qty) in database ITEMDB. Write <code>AddAndDisplay()</code> to input details of an item and store it in the table, then display all records where price is greater than 120. (Host: localhost, User: root, Password: Pencil)</div><div class="ex"><div class="ext">Answer (sample run)</div><div class="code"><span class="lbl">Code</span><pre>import mysql.connector as mycon
+def AddAndDisplay():
+    con = mycon.connect(host=&quot;localhost&quot;, user=&quot;root&quot;,
+                        password=&quot;Pencil&quot;, database=&quot;ITEMDB&quot;)
+    cur = con.cursor()
+    no = int(input(&quot;Item no: &quot;))
+    name = input(&quot;Item name: &quot;)
+    price = float(input(&quot;Price: &quot;))
+    qty = int(input(&quot;Qty: &quot;))
+    q = &quot;INSERT INTO STATIONERY VALUES({}, &#x27;{}&#x27;, {}, {})&quot;.format(no, name, price, qty)
+    cur.execute(q)
+    con.commit()
+    cur.execute(&quot;SELECT * FROM STATIONERY WHERE price &gt; 120&quot;)
+    for row in cur.fetchall():
+        print(row)
+    con.close()
+
+AddAndDisplay()</pre></div><div class="out"><span class="lbl">Output</span><pre>Item no: 3
+Item name: Scientific Calc
+Price: 780
+Qty: 5
+(2, &#x27;Geometry Box&#x27;, 150.0, 20)
+(3, &#x27;Scientific Calc&#x27;, 780.0, 5)</pre></div></div><div class="q"><b>CBSE SQP 2025-26, Q35:</b> Database WarehouseDB has table product_inventory (Item_code, Product_name, Quantity, Cost). Username admin_user, password warehouse2024, host localhost. Write a program to change the Quantity of the product to 91 whose Item_code is 208.</div><div class="ex"><div class="ext">Answer (sample run)</div><div class="code"><span class="lbl">Code</span><pre>import mysql.connector
+con = mysql.connector.connect(host=&quot;localhost&quot;, user=&quot;admin_user&quot;,
+                              password=&quot;warehouse2024&quot;, database=&quot;WarehouseDB&quot;)
+cur = con.cursor()
+cur.execute(&quot;UPDATE product_inventory SET Quantity = 91 WHERE Item_code = 208&quot;)
+con.commit()
+print(cur.rowcount, &quot;record updated&quot;)
+con.close()</pre></div><div class="out"><span class="lbl">Output</span><pre>1 record updated</pre></div></div><div class="q"><b>CBSE SQP 2023-24, Q35(ii):</b> Kabir wants to insert a record in table Student (rno, name, DOB, fee) of database SCHOOL; values are accepted from the user (root / tiger / localhost). <b>OR</b> Sartaj wants to display the records of students whose fee is more than 5000.<br><b>Ans. (outline):</b> connect with <code>database="school"</code> → <code>cur = con.cursor()</code> → build <code>"INSERT INTO Student VALUES({}, '{}', '{}', {})".format(rno, name, dob, fee)</code> (DOB as a quoted string such as '2008-05-14') → <code>cur.execute(q)</code> → <code>con.commit()</code>. For Sartaj: <code>cur.execute("SELECT * FROM Student WHERE fee > 5000")</code> → loop over <code>cur.fetchall()</code> and print.</div>
+<p style="text-align:center;margin-top:14px">— End of Note —</p>
+</body></html>

@@ -1,0 +1,389 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>List Manipulation – Teacher's Note</title>
+<style>
+@page { size: A4; margin: 15mm 14mm 16mm 14mm; }
+body { font-family: "DejaVu Serif", Georgia, serif; font-size: 10.5pt; line-height: 1.4; color: #111; background: #fff; }
+code, pre { font-family: "DejaVu Sans Mono", "Courier New", monospace; font-size: 9pt; }
+.title { text-align: center; border-bottom: 2px solid #1f3a5f; padding-bottom: 6px; margin-bottom: 10px; }
+.title h1 { font-size: 18pt; margin: 0; color: #1f3a5f; } .title p { margin: 2px 0; }
+h2 { font-size: 13.5pt; color: #fff; background: #1f3a5f; padding: 4px 8px; margin: 16px 0 8px; page-break-after: avoid; }
+h3 { font-size: 11pt; margin: 4px 0; page-break-after: avoid; }
+h3.sub { color: #1f3a5f; border-bottom: 1px solid #1f3a5f; margin-top: 12px; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; page-break-inside: avoid; }
+th, td { border: 1px solid #777; padding: 3px 6px; vertical-align: top; text-align: left; }
+th { background: #e3e9f2; }
+table.idx td, table.idx th { text-align: center; }
+.ex { display: flex; gap: 6px; margin: 6px 0 8px; page-break-inside: avoid; flex-wrap: wrap; }
+.ext { flex-basis: 100%; font-weight: bold; font-size: 9.5pt; color: #1f3a5f; }
+.code, .out { border: 1px solid #b9c4d4; border-radius: 3px; position: relative; padding: 14px 8px 4px; }
+.code { flex: 3; background: #f5f7fa; } .out { flex: 2; background: #fffbea; border-color: #e0d29a; }
+.lbl { position: absolute; top: 1px; left: 6px; font-size: 7.5pt; color: #666; text-transform: uppercase; letter-spacing: .5px; }
+pre { margin: 0; white-space: pre-wrap; word-break: break-word; }
+.fn { border-left: 3px solid #1f3a5f; padding: 2px 0 2px 10px; margin: 10px 0; }
+.fn p { margin: 3px 0; } .fnnote { font-style: italic; }
+.tag { font-size: 7.5pt; font-weight: normal; padding: 1px 5px; border-radius: 8px; vertical-align: middle; font-family: sans-serif; }
+.tag.mut { background: #fde2e1; color: #9b1c1c; } .tag.ret { background: #def7e5; color: #1d6b3a; }
+.note { border: 1px solid; border-radius: 3px; padding: 5px 8px; margin: 8px 0; page-break-inside: avoid; }
+.note.tip { background: #eef6ff; border-color: #9cc2ea; } .note.warn { background: #fff1f0; border-color: #eca3a0; }
+.q { border: 1px dashed #999; padding: 5px 8px; margin: 6px 0; page-break-inside: avoid; }
+ul { margin: 4px 0; }
+</style></head><body>
+<div class="title"><h1>LIST MANIPULATION – TEACHER'S NOTE</h1>
+<p><b>Class XI · Computer Science (083) · CBSE Syllabus 2026-27 · Chapter 11</b></p>
+<p>Guru Tegh Bahadur Public School, Durgapur</p></div>
+<h2>1. Plan for the chapter</h2>
+<p><b>CBSE Class XI CS (083), 2026-27 syllabus – Lists:</b> introduction, indexing, list operations (concatenation, repetition,
+membership and slicing), traversing a list using loops, built-in functions/methods – <code>len()</code>, <code>list()</code>,
+<code>append()</code>, <code>extend()</code>, <code>insert()</code>, <code>count()</code>, <code>index()</code>, <code>remove()</code>,
+<code>pop()</code>, <code>reverse()</code>, <code>sort()</code>, <code>sorted()</code>, <code>min()</code>, <code>max()</code>,
+<code>sum()</code>; nested lists; suggested programs: maximum, minimum and mean of numbers in a list, linear search, and
+frequency of elements.</p><table class=""><thead><tr><th>Period</th><th>Topic</th><th>Sections of this note</th></tr></thead><tbody><tr><td>1</td><td>What a list is, creating lists, <code>list()</code>, indexing, mutability</td><td>2, 3</td></tr><tr><td>2</td><td>Operators: +, *, in / not in, comparison; slicing</td><td>4, 5</td></tr><tr><td>3</td><td>Traversing with loops; <code>len()</code></td><td>6</td></tr><tr><td>4</td><td>Adding: <code>append()</code>, <code>extend()</code>, <code>insert()</code></td><td>7.1</td></tr><tr><td>5</td><td>Removing: <code>remove()</code>, <code>pop()</code>, <code>del</code>; searching: <code>index()</code>, <code>count()</code></td><td>7.2, 7.3</td></tr><tr><td>6</td><td>Ordering: <code>reverse()</code>, <code>sort()</code>, <code>sorted()</code>; <code>min()</code>, <code>max()</code>, <code>sum()</code></td><td>7.4, 7.5</td></tr><tr><td>7</td><td>Differences (exam favourites), aliasing vs copying</td><td>8</td></tr><tr><td>8</td><td>Nested lists</td><td>9</td></tr><tr><td>9–10</td><td>Suggested programs + practice and board questions</td><td>10, 11, 12</td></tr></tbody></table>
+<div class="note tip"><b>Teaching tip:</b> Ask students to predict every output before you run it. Most exam questions on lists are "write the output" questions, so prediction is the skill to build.</div>
+<h2>2. What is a list?</h2>
+<p>A <b>list</b> is an <b>ordered, mutable</b> sequence of values written inside square brackets <code>[ ]</code> and separated by commas.
+The values (called <b>elements</b> or items) can be of <b>any type</b>, and different types can be mixed in one list.</p>
+<ul><li><b>Ordered</b> – every element has a fixed position (index).</li>
+<li><b>Mutable</b> – elements can be changed, added or removed <i>after</i> the list is created (unlike strings and tuples).</li>
+<li><b>Allows duplicates</b> – the same value may appear many times.</li>
+<li><b>Heterogeneous</b> – e.g. <code>[1, "two", 3.0, True]</code> is a valid list.</li></ul>
+<div class="ex"><div class="ext">Creating lists</div><div class="code"><span class="lbl">Code</span><pre>L1 = []                          # empty list
+L2 = [10, 20, 30]                # list of integers
+L3 = [&quot;Asha&quot;, 17, 92.5, True]    # mixed types
+L4 = [1, [2, 3], 4]              # nested list
+print(L1, L2, L3, L4)
+print(type(L2))</pre></div><div class="out"><span class="lbl">Output</span><pre>[] [10, 20, 30] [&#x27;Asha&#x27;, 17, 92.5, True] [1, [2, 3], 4]
+&lt;class &#x27;list&#x27;&gt;</pre></div></div>
+<div class="fn"><h3><code>list()</code> <span class="tag ret">does not change the list</span></h3><p><b>Syntax:</b> <code>list(sequence)</code><br><b>What it does:</b> Creates a new list from any sequence (string, tuple, range, another list). <code>list()</code> with no argument gives an empty list.<br><b>Returns:</b> a new list</p><div class="ex"><div class="code"><span class="lbl">Code</span><pre>print(list())
+print(list(&quot;hello&quot;))
+print(list((1, 2, 3)))
+print(list(range(1, 6)))</pre></div><div class="out"><span class="lbl">Output</span><pre>[]
+[&#x27;h&#x27;, &#x27;e&#x27;, &#x27;l&#x27;, &#x27;l&#x27;, &#x27;o&#x27;]
+[1, 2, 3]
+[1, 2, 3, 4, 5]</pre></div></div><p class="fnnote">Common use: <code>L = list(input("Enter: "))</code> makes a list of characters. To read numbers, use <code>eval(input())</code> or a loop with <code>int(input())</code>.</p></div>
+<div class="ex"><div class="ext">Reading a whole list from the user</div><div class="code"><span class="lbl">Code</span><pre>L = eval(input(&quot;Enter a list: &quot;))
+print(L, type(L))</pre></div><div class="out"><span class="lbl">Output</span><pre>Enter a list: [5, 8, 2]
+[5, 8, 2] &lt;class &#x27;list&#x27;&gt;</pre></div></div>
+<h2>3. Indexing and mutability</h2>
+<p>Each element has two indices: a <b>forward (positive) index</b> starting at 0 from the left, and a
+<b>backward (negative) index</b> starting at −1 from the right.</p>
+<table class="idx"><thead><tr><th>Element</th><th>'P'</th><th>'Y'</th><th>'T'</th><th>'H'</th><th>'O'</th><th>'N'</th></tr></thead><tbody><tr><td>Positive index</td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr><tr><td>Negative index</td><td>−6</td><td>−5</td><td>−4</td><td>−3</td><td>−2</td><td>−1</td></tr></tbody></table>
+<div class="ex"><div class="ext">Accessing elements</div><div class="code"><span class="lbl">Code</span><pre>L = [&#x27;P&#x27;, &#x27;Y&#x27;, &#x27;T&#x27;, &#x27;H&#x27;, &#x27;O&#x27;, &#x27;N&#x27;]
+print(L[0], L[3], L[-1], L[-6])
+print(L[len(L) - 1])</pre></div><div class="out"><span class="lbl">Output</span><pre>P H N P
+N</pre></div></div>
+<div class="ex"><div class="ext">Index out of range</div><div class="code"><span class="lbl">Code</span><pre>L = [10, 20, 30]
+print(L[3])</pre></div><div class="out"><span class="lbl">Output</span><pre>IndexError: list index out of range</pre></div></div>
+<div class="ex"><div class="ext">Lists are mutable, strings are not</div><div class="code"><span class="lbl">Code</span><pre>L = [10, 20, 30]
+L[1] = 99            # change an element
+print(L)
+S = &quot;cat&quot;
+S[0] = &quot;b&quot;           # strings are immutable</pre></div><div class="out"><span class="lbl">Output</span><pre>[10, 99, 30]
+TypeError: &#x27;str&#x27; object does not support item assignment</pre></div></div>
+<div class="note tip"><b>Teaching tip:</b> Use <code>id()</code> to show that changing an element keeps the same list object: <code>id(L)</code> is the same before and after <code>L[1] = 99</code>.</div>
+<h2>4. List operations</h2>
+<table class=""><thead><tr><th>Operation</th><th>Operator</th><th>Example</th><th>Result</th></tr></thead><tbody><tr><td>Concatenation</td><td><code>+</code></td><td><code>[1, 2] + [3]</code></td><td><code>[1, 2, 3]</code></td></tr><tr><td>Repetition (replication)</td><td><code>*</code></td><td><code>[0] * 3</code></td><td><code>[0, 0, 0]</code></td></tr><tr><td>Membership</td><td><code>in</code>, <code>not in</code></td><td><code>3 in [1, 2, 3]</code></td><td><code>True</code></td></tr><tr><td>Comparison</td><td><code>== != &lt; &gt; &lt;= &gt;=</code></td><td><code>[1, 2, 9] &lt; [1, 3]</code></td><td><code>True</code> (compared element by element)</td></tr><tr><td>Slicing</td><td><code>[start:stop:step]</code></td><td><code>[1, 2, 3, 4][1:3]</code></td><td><code>[2, 3]</code></td></tr></tbody></table>
+<div class="ex"><div class="ext">Concatenation, repetition, membership, comparison</div><div class="code"><span class="lbl">Code</span><pre>A = [1, 2]
+B = [3, 4]
+print(A + B)
+print(A * 3)
+print(3 in B, 5 not in B)
+print([1, 2, 9] &lt; [1, 3])
+print(A + [5])</pre></div><div class="out"><span class="lbl">Output</span><pre>[1, 2, 3, 4]
+[1, 2, 1, 2, 1, 2]
+True True
+True
+[1, 2, 5]</pre></div></div>
+<div class="ex"><div class="ext">Both operands of + must be lists</div><div class="code"><span class="lbl">Code</span><pre>A = [1, 2]
+print(A + 5)</pre></div><div class="out"><span class="lbl">Output</span><pre>TypeError: can only concatenate list (not &quot;int&quot;) to list</pre></div></div>
+<div class="note warn"><b>Common mistake:</b> <code>+</code> and <code>*</code> always create a <b>new</b> list; they never change <code>A</code>. Contrast this with <code>extend()</code>, which changes the list in place.</div>
+<h2>5. Slicing</h2>
+<p><code>L[start : stop : step]</code> returns a <b>new list</b> containing elements from index <code>start</code> up to, but
+<b>not including</b>, <code>stop</code>. Defaults: start = 0, stop = len(L), step = 1. A negative step walks backwards.
+Slicing never raises an index error – out-of-range limits are simply cut down.</p>
+<div class="ex"><div class="ext">Slicing examples</div><div class="code"><span class="lbl">Code</span><pre>L = [10, 20, 30, 40, 50, 60, 70]
+print(L[2:5])
+print(L[:3])
+print(L[4:])
+print(L[::2])
+print(L[::-1])        # reversed copy
+print(L[-3:])
+print(L[5:2])         # empty: start is after stop
+print(L[1:100])       # no error</pre></div><div class="out"><span class="lbl">Output</span><pre>[30, 40, 50]
+[10, 20, 30]
+[50, 60, 70]
+[10, 30, 50, 70]
+[70, 60, 50, 40, 30, 20, 10]
+[50, 60, 70]
+[]
+[20, 30, 40, 50, 60, 70]</pre></div></div>
+<div class="ex"><div class="ext">Slices can be assigned (lists are mutable)</div><div class="code"><span class="lbl">Code</span><pre>L = [10, 20, 30, 40, 50]
+L[1:3] = [2, 3, 4]    # replace a slice (sizes may differ)
+print(L)
+L[1:4] = []           # delete a slice
+print(L)</pre></div><div class="out"><span class="lbl">Output</span><pre>[10, 2, 3, 4, 40, 50]
+[10, 40, 50]</pre></div></div>
+<h2>6. Traversing a list</h2>
+<div class="fn"><h3><code>len()</code> <span class="tag ret">does not change the list</span></h3><p><b>Syntax:</b> <code>len(list)</code><br><b>What it does:</b> Counts the elements in the list (a nested list counts as one element).<br><b>Returns:</b> an integer</p><div class="ex"><div class="code"><span class="lbl">Code</span><pre>print(len([10, 20, 30]))
+print(len([]))
+print(len([1, [2, 3], 4]))</pre></div><div class="out"><span class="lbl">Output</span><pre>3
+0
+3</pre></div></div></div>
+<div class="ex"><div class="ext">Two ways to traverse</div><div class="code"><span class="lbl">Code</span><pre>L = [&quot;red&quot;, &quot;green&quot;, &quot;blue&quot;]
+for item in L:                 # method 1: by element
+    print(item, end=&quot; &quot;)
+print()
+for i in range(len(L)):        # method 2: by index
+    print(i, L[i])</pre></div><div class="out"><span class="lbl">Output</span><pre>red green blue 
+0 red
+1 green
+2 blue</pre></div></div>
+<div class="ex"><div class="ext">Traversing with a while loop</div><div class="code"><span class="lbl">Code</span><pre>L = [3, 8, 5]
+i = 0
+while i &lt; len(L):
+    print(L[i] * 2, end=&quot; &quot;)
+    i += 1</pre></div><div class="out"><span class="lbl">Output</span><pre>6 16 10 </pre></div></div>
+<div class="note tip"><b>Teaching tip:</b> Use method 2 (index) whenever the loop must <b>change</b> elements, e.g. <code>L[i] = L[i] * 2</code>. Assigning to the loop variable in method 1 does not change the list.</div>
+<h2>7. Built-in functions and methods</h2>
+<p>Functions are called as <code>func(L)</code>; methods are called on the list as <code>L.method()</code>. Methods marked <span class="tag mut">changes the list</span> modify the original list and (except <code>pop()</code>) return <code>None</code>.</p>
+<table class="summ"><thead><tr><th>Name</th><th>Type</th><th>Changes list?</th><th>Returns</th></tr></thead><tbody><tr><td><code>len(L)</code></td><td>function</td><td>No</td><td>number of elements</td></tr><tr><td><code>list(seq)</code></td><td>function</td><td>–</td><td>new list</td></tr><tr><td><code>L.append(x)</code></td><td>method</td><td>Yes</td><td>None</td></tr><tr><td><code>L.extend(seq)</code></td><td>method</td><td>Yes</td><td>None</td></tr><tr><td><code>L.insert(i, x)</code></td><td>method</td><td>Yes</td><td>None</td></tr><tr><td><code>L.count(x)</code></td><td>method</td><td>No</td><td>number of occurrences</td></tr><tr><td><code>L.index(x)</code></td><td>method</td><td>No</td><td>index of first occurrence</td></tr><tr><td><code>L.remove(x)</code></td><td>method</td><td>Yes</td><td>None</td></tr><tr><td><code>L.pop([i])</code></td><td>method</td><td>Yes</td><td>the removed element</td></tr><tr><td><code>L.reverse()</code></td><td>method</td><td>Yes</td><td>None</td></tr><tr><td><code>L.sort()</code></td><td>method</td><td>Yes</td><td>None</td></tr><tr><td><code>sorted(seq)</code></td><td>function</td><td>No</td><td>new sorted list</td></tr><tr><td><code>min(L)</code>, <code>max(L)</code></td><td>function</td><td>No</td><td>smallest / largest element</td></tr><tr><td><code>sum(L)</code></td><td>function</td><td>No</td><td>total of numeric elements</td></tr></tbody></table>
+<h3 class="sub">7.1 Adding elements</h3>
+<div class="fn"><h3><code>append()</code> <span class="tag mut">changes the list</span></h3><p><b>Syntax:</b> <code>L.append(item)</code><br><b>What it does:</b> Adds <b>one</b> item at the end of the list. If the item is a list, it is added as a single (nested) element.<br><b>Returns:</b> <code>None</code></p><div class="ex"><div class="code"><span class="lbl">Code</span><pre>L = [1, 2]
+L.append(3)
+print(L)
+L.append([4, 5])
+print(L, len(L))</pre></div><div class="out"><span class="lbl">Output</span><pre>[1, 2, 3]
+[1, 2, 3, [4, 5]] 4</pre></div></div></div>
+<div class="fn"><h3><code>extend()</code> <span class="tag mut">changes the list</span></h3><p><b>Syntax:</b> <code>L.extend(sequence)</code><br><b>What it does:</b> Adds <b>each element</b> of the given sequence at the end of the list. The argument must be iterable (list, tuple, string…).<br><b>Returns:</b> <code>None</code></p><div class="ex"><div class="code"><span class="lbl">Code</span><pre>L = [1, 2]
+L.extend([3, 4])
+print(L)
+L.extend(&quot;ab&quot;)
+print(L)</pre></div><div class="out"><span class="lbl">Output</span><pre>[1, 2, 3, 4]
+[1, 2, 3, 4, &#x27;a&#x27;, &#x27;b&#x27;]</pre></div></div><div class="ex"><div class="ext">extend() needs a sequence</div><div class="code"><span class="lbl">Code</span><pre>L = [1, 2]
+L.extend(5)</pre></div><div class="out"><span class="lbl">Output</span><pre>TypeError: &#x27;int&#x27; object is not iterable</pre></div></div></div>
+<div class="fn"><h3><code>insert()</code> <span class="tag mut">changes the list</span></h3><p><b>Syntax:</b> <code>L.insert(index, item)</code><br><b>What it does:</b> Inserts the item <b>before</b> the given index. An index beyond the end adds at the end; a negative index counts from the right.<br><b>Returns:</b> <code>None</code></p><div class="ex"><div class="code"><span class="lbl">Code</span><pre>L = [10, 20, 30]
+L.insert(1, 15)
+print(L)
+L.insert(0, 5)
+print(L)
+L.insert(100, 99)
+print(L)
+L.insert(-1, 25)
+print(L)</pre></div><div class="out"><span class="lbl">Output</span><pre>[10, 15, 20, 30]
+[5, 10, 15, 20, 30]
+[5, 10, 15, 20, 30, 99]
+[5, 10, 15, 20, 30, 25, 99]</pre></div></div></div>
+<h3 class="sub">7.2 Removing elements</h3>
+<div class="fn"><h3><code>remove()</code> <span class="tag mut">changes the list</span></h3><p><b>Syntax:</b> <code>L.remove(value)</code><br><b>What it does:</b> Removes the <b>first occurrence</b> of the given value. Raises <code>ValueError</code> if the value is not present.<br><b>Returns:</b> <code>None</code></p><div class="ex"><div class="code"><span class="lbl">Code</span><pre>L = [5, 3, 5, 7]
+L.remove(5)
+print(L)</pre></div><div class="out"><span class="lbl">Output</span><pre>[3, 5, 7]</pre></div></div><div class="ex"><div class="ext">Value not present</div><div class="code"><span class="lbl">Code</span><pre>L = [5, 3, 7]
+L.remove(9)</pre></div><div class="out"><span class="lbl">Output</span><pre>ValueError: list.remove(x): x not in list</pre></div></div></div>
+<div class="fn"><h3><code>pop()</code> <span class="tag mut">changes the list</span></h3><p><b>Syntax:</b> <code>L.pop([index])</code><br><b>What it does:</b> Removes and <b>returns</b> the element at the given index; with no index it removes the <b>last</b> element. Raises <code>IndexError</code> on an empty list or a bad index.<br><b>Returns:</b> the removed element</p><div class="ex"><div class="code"><span class="lbl">Code</span><pre>L = [10, 20, 30, 40]
+x = L.pop()
+print(x, L)
+y = L.pop(0)
+print(y, L)</pre></div><div class="out"><span class="lbl">Output</span><pre>40 [10, 20, 30]
+10 [20, 30]</pre></div></div><div class="ex"><div class="ext">pop() on an empty list</div><div class="code"><span class="lbl">Code</span><pre>L = []
+L.pop()</pre></div><div class="out"><span class="lbl">Output</span><pre>IndexError: pop from empty list</pre></div></div></div>
+<div class="fn"><h3><code>del statement</code> <span class="tag mut">changes the list</span></h3><p><b>Syntax:</b> <code>del L[index]   /   del L[start:stop]   /   del L</code><br><b>What it does:</b> <code>del</code> is a Python statement (not a list method). It deletes an element, a slice, or the whole list variable.<br><b>Returns:</b> nothing (it is a statement)</p><div class="ex"><div class="code"><span class="lbl">Code</span><pre>L = [10, 20, 30, 40, 50]
+del L[1]
+print(L)
+del L[1:3]
+print(L)
+del L
+print(L)</pre></div><div class="out"><span class="lbl">Output</span><pre>[10, 30, 40, 50]
+[10, 50]
+NameError: name &#x27;L&#x27; is not defined</pre></div></div></div>
+<h3 class="sub">7.3 Searching and counting</h3>
+<div class="fn"><h3><code>index()</code> <span class="tag ret">does not change the list</span></h3><p><b>Syntax:</b> <code>L.index(value[, start[, end]])</code><br><b>What it does:</b> Returns the index of the <b>first occurrence</b> of the value (searching from <code>start</code> if given). Raises <code>ValueError</code> if the value is not found.<br><b>Returns:</b> an integer</p><div class="ex"><div class="code"><span class="lbl">Code</span><pre>L = [4, 8, 4, 9]
+print(L.index(4))
+print(L.index(4, 1))</pre></div><div class="out"><span class="lbl">Output</span><pre>0
+2</pre></div></div><div class="ex"><div class="ext">Value not found</div><div class="code"><span class="lbl">Code</span><pre>L = [4, 8, 9]
+print(L.index(7))</pre></div><div class="out"><span class="lbl">Output</span><pre>ValueError: 7 is not in list</pre></div></div><p class="fnnote">Lists have no <code>find()</code> method – only strings do. <code>L.find(4)</code> gives <code>AttributeError</code>.</p></div>
+<div class="fn"><h3><code>count()</code> <span class="tag ret">does not change the list</span></h3><p><b>Syntax:</b> <code>L.count(value)</code><br><b>What it does:</b> Counts how many times the value occurs in the list. Returns 0 if absent (no error).<br><b>Returns:</b> an integer</p><div class="ex"><div class="code"><span class="lbl">Code</span><pre>L = [1, 2, 2, 3, 2, [2]]
+print(L.count(2))
+print(L.count(7))
+print(L.count([2]))</pre></div><div class="out"><span class="lbl">Output</span><pre>3
+0
+1</pre></div></div></div>
+<h3 class="sub">7.4 Ordering</h3>
+<div class="fn"><h3><code>reverse()</code> <span class="tag mut">changes the list</span></h3><p><b>Syntax:</b> <code>L.reverse()</code><br><b>What it does:</b> Reverses the order of elements <b>in place</b>.<br><b>Returns:</b> <code>None</code></p><div class="ex"><div class="code"><span class="lbl">Code</span><pre>L = [1, 2, 3]
+print(L.reverse())
+print(L)</pre></div><div class="out"><span class="lbl">Output</span><pre>None
+[3, 2, 1]</pre></div></div></div>
+<div class="fn"><h3><code>sort()</code> <span class="tag mut">changes the list</span></h3><p><b>Syntax:</b> <code>L.sort(reverse=False)</code><br><b>What it does:</b> Sorts the list <b>in place</b> in ascending order; <code>reverse=True</code> sorts in descending order. All elements must be comparable (e.g. not a mix of numbers and strings).<br><b>Returns:</b> <code>None</code></p><div class="ex"><div class="code"><span class="lbl">Code</span><pre>L = [30, 10, 20]
+L.sort()
+print(L)
+L.sort(reverse=True)
+print(L)
+W = [&quot;pear&quot;, &quot;Apple&quot;, &quot;mango&quot;]
+W.sort()
+print(W)              # uppercase comes before lowercase (ASCII order)</pre></div><div class="out"><span class="lbl">Output</span><pre>[10, 20, 30]
+[30, 20, 10]
+[&#x27;Apple&#x27;, &#x27;mango&#x27;, &#x27;pear&#x27;]</pre></div></div><div class="ex"><div class="ext">Mixed types cannot be sorted</div><div class="code"><span class="lbl">Code</span><pre>L = [3, &quot;a&quot;, 1]
+L.sort()</pre></div><div class="out"><span class="lbl">Output</span><pre>TypeError: &#x27;&lt;&#x27; not supported between instances of &#x27;str&#x27; and &#x27;int&#x27;</pre></div></div></div>
+<div class="fn"><h3><code>sorted()</code> <span class="tag ret">does not change the list</span></h3><p><b>Syntax:</b> <code>sorted(sequence, reverse=False)</code><br><b>What it does:</b> A built-in <b>function</b> that returns a <b>new sorted list</b>; the original is unchanged. Works on any sequence (list, tuple, string).<br><b>Returns:</b> a new list</p><div class="ex"><div class="code"><span class="lbl">Code</span><pre>L = [30, 10, 20]
+M = sorted(L)
+print(M, L)
+print(sorted(L, reverse=True))
+print(sorted(&quot;banana&quot;))</pre></div><div class="out"><span class="lbl">Output</span><pre>[10, 20, 30] [30, 10, 20]
+[30, 20, 10]
+[&#x27;a&#x27;, &#x27;a&#x27;, &#x27;a&#x27;, &#x27;b&#x27;, &#x27;n&#x27;, &#x27;n&#x27;]</pre></div></div></div>
+<h3 class="sub">7.5 min(), max(), sum()</h3>
+<div class="fn"><h3><code>min() / max() / sum()</code> <span class="tag ret">does not change the list</span></h3><p><b>Syntax:</b> <code>min(L)   max(L)   sum(L)</code><br><b>What it does:</b> <code>min()</code>/<code>max()</code> return the smallest/largest element (strings are compared alphabetically by ASCII value). <code>sum()</code> adds numeric elements only.<br><b>Returns:</b> an element / a number</p><div class="ex"><div class="code"><span class="lbl">Code</span><pre>L = [12, 5, 40, 7]
+print(min(L), max(L), sum(L))
+print(sum(L) / len(L))        # mean
+W = [&quot;kiwi&quot;, &quot;Apple&quot;, &quot;banana&quot;]
+print(min(W), max(W))</pre></div><div class="out"><span class="lbl">Output</span><pre>5 40 64
+16.0
+Apple kiwi</pre></div></div><div class="ex"><div class="ext">sum() needs numbers</div><div class="code"><span class="lbl">Code</span><pre>print(sum([1, &quot;2&quot;, 3]))</pre></div><div class="out"><span class="lbl">Output</span><pre>TypeError: unsupported operand type(s) for +: &#x27;int&#x27; and &#x27;str&#x27;</pre></div></div></div>
+<h2>8. Important differences (frequently asked)</h2>
+<h3 class="sub">8.1 append() vs extend() vs insert()</h3>
+<table class=""><thead><tr><th>append()</th><th>extend()</th><th>insert()</th></tr></thead><tbody><tr><td>Adds <b>one</b> element</td><td>Adds <b>all elements</b> of a sequence</td><td>Adds one element</td></tr><tr><td>Always at the <b>end</b></td><td>Always at the <b>end</b></td><td>At <b>any position</b> (before the given index)</td></tr><tr><td>A list argument becomes a nested element</td><td>A list argument is "opened up"</td><td>A list argument becomes a nested element</td></tr><tr><td>Length increases by 1</td><td>Length increases by len(sequence)</td><td>Length increases by 1</td></tr><tr><td><code>L.append(x)</code></td><td><code>L.extend(seq)</code></td><td><code>L.insert(i, x)</code></td></tr></tbody></table>
+<div class="ex"><div class="ext">Same argument, three results</div><div class="code"><span class="lbl">Code</span><pre>A = [1, 2]; A.append([3, 4]); print(A)
+B = [1, 2]; B.extend([3, 4]); print(B)
+C = [1, 2]; C.insert(1, [3, 4]); print(C)</pre></div><div class="out"><span class="lbl">Output</span><pre>[1, 2, [3, 4]]
+[1, 2, 3, 4]
+[1, [3, 4], 2]</pre></div></div>
+<h3 class="sub">8.2 remove() vs pop() vs del</h3>
+<table class=""><thead><tr><th>remove()</th><th>pop()</th><th>del</th></tr></thead><tbody><tr><td>Deletes by <b>value</b></td><td>Deletes by <b>index</b></td><td>Deletes by <b>index or slice</b></td></tr><tr><td>Deletes the first occurrence only</td><td>Default: last element</td><td>Can delete many elements or the whole list</td></tr><tr><td>Returns None</td><td><b>Returns the deleted element</b></td><td>A statement – returns nothing</td></tr><tr><td>ValueError if value absent</td><td>IndexError if index invalid / list empty</td><td>IndexError if index invalid</td></tr><tr><td><code>L.remove(5)</code></td><td><code>L.pop(2)</code></td><td><code>del L[2]</code>, <code>del L[1:3]</code></td></tr></tbody></table>
+<h3 class="sub">8.3 sort() vs sorted()</h3>
+<table class=""><thead><tr><th>sort()</th><th>sorted()</th></tr></thead><tbody><tr><td>A list <b>method</b>: <code>L.sort()</code></td><td>A built-in <b>function</b>: <code>sorted(L)</code></td></tr><tr><td>Sorts the original list in place</td><td>Original is unchanged; returns a new list</td></tr><tr><td>Returns None</td><td>Returns the sorted list</td></tr><tr><td>Works only on lists</td><td>Works on any sequence (list, tuple, string)</td></tr></tbody></table>
+<div class="ex"><div class="ext">The classic trap</div><div class="code"><span class="lbl">Code</span><pre>L = [3, 1, 2]
+print(L.sort())     # prints None!
+print(L)
+T = (3, 1, 2)
+print(sorted(T))</pre></div><div class="out"><span class="lbl">Output</span><pre>None
+[1, 2, 3]
+[1, 2, 3]</pre></div></div>
+<h3 class="sub">8.4 reverse() vs slicing [::-1]</h3>
+<table class=""><thead><tr><th>L.reverse()</th><th>L[::-1]</th></tr></thead><tbody><tr><td>Reverses the original list in place</td><td>Creates a new reversed list; original unchanged</td></tr><tr><td>Returns None</td><td>Returns the new list</td></tr><tr><td>Only for lists</td><td>Works for any sequence (strings, tuples too)</td></tr></tbody></table>
+<h3 class="sub">8.5 index() vs count()</h3>
+<table class=""><thead><tr><th>index()</th><th>count()</th></tr></thead><tbody><tr><td>Returns the <b>position</b> of the first occurrence</td><td>Returns the <b>number of occurrences</b></td></tr><tr><td>ValueError if not found</td><td>Returns 0 if not found</td></tr></tbody></table>
+<h3 class="sub">8.6 List vs String</h3>
+<table class=""><thead><tr><th>List</th><th>String</th></tr></thead><tbody><tr><td>Mutable – elements can be changed</td><td>Immutable – characters cannot be changed</td></tr><tr><td>Elements can be of any type</td><td>Only characters</td></tr><tr><td>Enclosed in <code>[ ]</code></td><td>Enclosed in quotes</td></tr><tr><td>Has append(), extend(), insert(), remove(), pop(), sort(), reverse()</td><td>Has find(), upper(), split(), replace() … but none of the changing methods</td></tr><tr><td><code>L[0] = 5</code> is allowed</td><td><code>S[0] = "x"</code> gives TypeError</td></tr></tbody></table>
+<h3 class="sub">8.7 List vs Tuple (preview of next chapter)</h3>
+<table class=""><thead><tr><th>List</th><th>Tuple</th></tr></thead><tbody><tr><td>Mutable</td><td>Immutable</td></tr><tr><td>Square brackets <code>[1, 2]</code></td><td>Parentheses <code>(1, 2)</code></td></tr><tr><td>Many methods (append, sort…)</td><td>Only count() and index()</td></tr><tr><td>Use when data will change</td><td>Use for fixed data</td></tr></tbody></table>
+<h3 class="sub">8.8 Aliasing (=) vs copying</h3>
+<p><code>B = A</code> does <b>not</b> copy a list – both names refer to the <b>same</b> list object, so a change through one name is seen through the other. To make an independent copy use <code>list(A)</code> or <code>A[:]</code>.</p>
+<div class="ex"><div class="ext">Alias vs copy</div><div class="code"><span class="lbl">Code</span><pre>A = [1, 2, 3]
+B = A            # alias
+C = list(A)      # copy  (A[:] also works)
+A[0] = 99
+print(A, B, C)
+print(B is A, C is A)</pre></div><div class="out"><span class="lbl">Output</span><pre>[99, 2, 3] [99, 2, 3] [1, 2, 3]
+True False</pre></div></div>
+<h2>9. Nested lists</h2>
+<p>A list can contain other lists. Use two indices: <code>L[i][j]</code> = element <code>j</code> of the inner list at position <code>i</code>. Nested lists are a simple way to store a table (rows and columns).</p>
+<div class="ex"><div class="ext">A 3 × 3 matrix</div><div class="code"><span class="lbl">Code</span><pre>M = [[1, 2, 3],
+     [4, 5, 6],
+     [7, 8, 9]]
+print(M[1])
+print(M[1][2])
+print(M[-1][-1])
+print(len(M), len(M[0]))
+for row in M:
+    for x in row:
+        print(x, end=&quot; &quot;)
+    print()</pre></div><div class="out"><span class="lbl">Output</span><pre>[4, 5, 6]
+6
+9
+3 3
+1 2 3 
+4 5 6 
+7 8 9 </pre></div></div>
+<div class="ex"><div class="ext">Indexing a string inside a list (CBSE SQP 2025-26, Q2)</div><div class="code"><span class="lbl">Code</span><pre>L = [&quot;India&quot;, &quot;Incredible&quot;, &quot;Bharat&quot;]
+print(L[1][0] + L[2][-1])</pre></div><div class="out"><span class="lbl">Output</span><pre>It</pre></div></div>
+<h2>10. Suggested programs from the syllabus</h2>
+<div class="ex"><div class="ext">Program 1 – maximum, minimum and mean (without and with built-ins)</div><div class="code"><span class="lbl">Code</span><pre>L = [12, 45, 7, 89, 23]          # in class: build with input()
+large = small = L[0]
+total = 0
+for x in L:
+    if x &gt; large:
+        large = x
+    if x &lt; small:
+        small = x
+    total += x
+print(&quot;Maximum:&quot;, large)
+print(&quot;Minimum:&quot;, small)
+print(&quot;Mean:&quot;, total / len(L))
+print(&quot;Check with built-ins:&quot;, max(L), min(L), sum(L) / len(L))</pre></div><div class="out"><span class="lbl">Output</span><pre>Maximum: 89
+Minimum: 7
+Mean: 35.2
+Check with built-ins: 89 7 35.2</pre></div></div>
+<div class="ex"><div class="ext">Program 2 – linear search</div><div class="code"><span class="lbl">Code</span><pre>L = [15, 8, 42, 23, 8]
+key = 23                          # in class: int(input(&quot;Search for: &quot;))
+for i in range(len(L)):
+    if L[i] == key:
+        print(key, &quot;found at index&quot;, i, &quot;(position&quot;, i + 1, &quot;)&quot;)
+        break
+else:
+    print(key, &quot;not found&quot;)</pre></div><div class="out"><span class="lbl">Output</span><pre>23 found at index 3 (position 4 )</pre></div></div>
+<div class="ex"><div class="ext">Program 3 – frequency of elements</div><div class="code"><span class="lbl">Code</span><pre>L = [2, 5, 2, 8, 5, 2]
+done = []
+for x in L:
+    if x not in done:
+        print(x, &quot;occurs&quot;, L.count(x), &quot;times&quot;)
+        done.append(x)</pre></div><div class="out"><span class="lbl">Output</span><pre>2 occurs 3 times
+5 occurs 2 times
+8 occurs 1 times</pre></div></div>
+<div class="ex"><div class="ext">Program 4 – remove duplicates (extension)</div><div class="code"><span class="lbl">Code</span><pre>L = [2, 5, 2, 8, 5, 2]
+U = []
+for x in L:
+    if x not in U:
+        U.append(x)
+print(U)</pre></div><div class="out"><span class="lbl">Output</span><pre>[2, 5, 8]</pre></div></div>
+<div class="ex"><div class="ext">Program 5 – swap adjacent pairs (extension)</div><div class="code"><span class="lbl">Code</span><pre>L = [1, 2, 3, 4, 5, 6]
+for i in range(0, len(L) - 1, 2):
+    L[i], L[i + 1] = L[i + 1], L[i]
+print(L)</pre></div><div class="out"><span class="lbl">Output</span><pre>[2, 1, 4, 3, 6, 5]</pre></div></div>
+<div class="ex"><div class="ext">Program 6 – building a list with a loop</div><div class="code"><span class="lbl">Code</span><pre>n = 5
+L = []
+for i in range(1, n + 1):
+    L.append(i * i)
+print(L)
+evens = []
+for x in L:
+    if x % 2 == 0:
+        evens.append(x)
+print(evens)</pre></div><div class="out"><span class="lbl">Output</span><pre>[1, 4, 9, 16, 25]
+[4, 16]</pre></div></div>
+<h2>11. Common errors and exam tips</h2>
+<table class=""><thead><tr><th>Mistake</th><th>What happens</th><th>Correct idea</th></tr></thead><tbody><tr><td><code>L = L.sort()</code></td><td>L becomes <code>None</code></td><td>Write <code>L.sort()</code> alone, or <code>L = sorted(L)</code></td></tr><tr><td><code>L.append(3, 4)</code></td><td>TypeError – append takes one argument</td><td><code>L.extend([3, 4])</code></td></tr><tr><td><code>L.remove(L[0])</code> vs <code>L.pop(0)</code></td><td>Both work, but remove deletes the first <i>matching value</i></td><td>Use pop/del for positions, remove for values</td></tr><tr><td><code>L[len(L)]</code></td><td>IndexError</td><td>Last element is <code>L[len(L)-1]</code> or <code>L[-1]</code></td></tr><tr><td>Changing the loop variable: <code>for x in L: x = x * 2</code></td><td>List is unchanged</td><td>Loop on indices: <code>L[i] = L[i] * 2</code></td></tr><tr><td><code>B = A</code> to "copy"</td><td>Both names change together</td><td><code>B = A[:]</code> or <code>list(A)</code></td></tr><tr><td><code>L.find(x)</code></td><td>AttributeError – lists have no find()</td><td><code>L.index(x)</code> or <code>x in L</code></td></tr></tbody></table>
+<div class="note warn"><b>Exam tip:</b> In "write the output" questions, students must show list brackets, commas and quotes exactly as Python prints them: <code>['a', 'b']</code>, not <code>a, b</code>.</div>
+<h2>12. Practice questions from CBSE papers (with answers)</h2>
+<div class="ex"><div class="ext">CBSE Board 2025 (CS, Q.P. Code 91), Q6</div><div class="code"><span class="lbl">Code</span><pre>L = [&#x27;TIC&#x27;, &#x27;TAC&#x27;]
+print(L[::-1])</pre></div><div class="out"><span class="lbl">Output</span><pre>[&#x27;TAC&#x27;, &#x27;TIC&#x27;]</pre></div></div>
+<div class="q"><b>CBSE SQP 2024-25, Q8:</b> What does the <code>list.remove(x)</code> method do in Python?<br><b>Answer:</b> It removes the first occurrence of value x from the list.</div>
+<div class="q"><b>CBSE Practice Paper 2023-24, Q2:</b> What is the correct way to add an element to the end of a list in Python?<br><b>Answer:</b> <code>list.append(element)</code></div>
+<div class="q"><b>CBSE SQP 2025-26, Q24 (A)(II):</b> Write a statement to sort the elements of list L1 in descending order.<br><b>Answer:</b> <code>L1.sort(reverse=True)</code></div>
+<div class="ex"><div class="ext">CBSE SQP 2025-26, Q31 (B)</div><div class="code"><span class="lbl">Code</span><pre>wildlife_sanctuary = [&quot;Kaziranga&quot;, &quot;Ranthambhore&quot;,
+      &quot;Jim Corbett&quot;, &quot;Sundarbans&quot;,
+      &quot;Periyar&quot;, &quot;Gir&quot;, &quot;Bandipur&quot;]
+output = []
+for sanctuary in wildlife_sanctuary:
+    if sanctuary[-1] in &#x27;aeiou&#x27;:
+        output.append(sanctuary[0].upper())
+print(output)</pre></div><div class="out"><span class="lbl">Output</span><pre>[&#x27;K&#x27;, &#x27;R&#x27;]</pre></div></div>
+<h3 class="sub">Quick class practice (predict, then run)</h3>
+<div class="ex"><div class="ext">Practice 1</div><div class="code"><span class="lbl">Code</span><pre>L = [10, 20, 30, 40, 50]
+L.insert(2, 25)
+L.pop()
+L.extend([5, 15])
+print(L)
+print(L.index(30), L.count(20))</pre></div><div class="out"><span class="lbl">Output</span><pre>[10, 20, 25, 30, 40, 5, 15]
+3 1</pre></div></div>
+<div class="ex"><div class="ext">Practice 2</div><div class="code"><span class="lbl">Code</span><pre>L = [5, 2, 8]
+M = L
+M.append(1)
+N = sorted(L)
+print(L, N)</pre></div><div class="out"><span class="lbl">Output</span><pre>[5, 2, 8, 1] [1, 2, 5, 8]</pre></div></div>
+<div class="ex"><div class="ext">Practice 3</div><div class="code"><span class="lbl">Code</span><pre>L = [1, 2, 3, 4, 5]
+for i in range(len(L)):
+    if L[i] % 2 == 0:
+        L[i] = L[i] * 10
+print(L[1:4], L[-2:])</pre></div><div class="out"><span class="lbl">Output</span><pre>[20, 3, 40] [40, 5]</pre></div></div>
+<div class="ex"><div class="ext">Practice 4</div><div class="code"><span class="lbl">Code</span><pre>L = [3, 6, 9]
+print(L * 2 + [0])
+print(9 in L, [9] in L)</pre></div><div class="out"><span class="lbl">Output</span><pre>[3, 6, 9, 3, 6, 9, 0]
+True False</pre></div></div>
+<p style="text-align:center;margin-top:14px">— End of Note —</p>
+</body></html>
